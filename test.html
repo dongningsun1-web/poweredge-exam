@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>PowerEdge V2 认证全量题库站 (140+题)</title>
+    <style>
+        :root { --primary: #0076ce; --success: #28a745; --danger: #dc3545; --bg: #f4f7f9; }
+        body { font-family: 'Segoe UI', system-ui; background: var(--bg); display: flex; justify-content: center; padding: 20px; }
+        .card { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); width: 100%; max-width: 800px; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        .p-info { color: var(--primary); font-weight: bold; }
+        .p-bar { height: 10px; background: #eee; border-radius: 5px; margin-bottom: 30px; overflow: hidden; }
+        #fill { height: 100%; background: var(--primary); width: 0%; transition: 0.5s; }
+        .q-text { font-size: 1.2rem; font-weight: bold; margin-bottom: 25px; color: #333; line-height: 1.5; }
+        .options { display: grid; gap: 12px; }
+        .opt-btn { padding: 15px; border: 1px solid #ddd; border-radius: 8px; background: #fff; text-align: left; cursor: pointer; font-size: 1rem; transition: 0.2s; display: flex; }
+        .opt-btn:hover:not(:disabled) { background: #f0f7ff; border-color: var(--primary); }
+        .opt-btn b { margin-right: 12px; color: var(--primary); }
+        .correct { background: var(--success) !important; color: white !important; }
+        .wrong { background: var(--danger) !important; color: white !important; }
+        #next-btn { margin-top: 25px; width: 100%; padding: 15px; background: var(--primary); color: white; border: none; border-radius: 8px; font-size: 1.1rem; cursor: pointer; display: none; }
+        .reset { font-size: 0.8rem; cursor: pointer; color: #999; border: 1px solid #ccc; background: none; padding: 4px 8px; border-radius: 4px; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <div class="header"><div class="p-info" id="p-info">请注入题目数据...</div><button class="reset" onclick="reset()">重置进度</button></div>
+    <div class="p-bar"><div id="fill"></div></div>
+    <div id="quiz-area">
+        <div class="q-text" id="q-text">等待数据注入...</div>
+        <div class="options" id="opt-container"></div>
+        <button id="next-btn" onclick="render()">下一题</button>
+    </div>
+</div>
+<script>
+    // --- 在此处注入数据 ---
+    const FULL_DB = [
+    {q:"与客户端系统 CPU 相比，服务器 CPU 具有哪种特征？", a:["支持更高的视频输出分辨率","在高持续负载下持续时间更长","核心数通常较低但频率较高","在多 CPU 配置中需要奇数个 CPU"], c:1},
+{q:"服务器散发热量大于客户端系统的主要原因是？", a:["风扇较小","内部流通空间较小","环境温度较高","服务器组件的功耗增加"], c:3},
+{q:"预防静电放电 (ESD) 的标准工具是？", a:["UPS","稳压器","防静电腕带","非防静电地板垫"], c:2},
+{q:"iDRAC9 中可配置的细粒度用户权限是？", a:["访问虚拟控制台","只读","编辑日志","更改仪表板视图"], c:0},
+{q:"什么是专用服务器 (Dedicated Server)？", a:["虚拟交换机","集群服务器","数据库服务器","SSH 服务器"], c:2},
+{q:"为 MX7000 管理界面提供冗余需要添加？", a:["CMC 模块","MX9116n","MX9002m","企业许可证"], c:2},
+{q:"查看 Windows 事件的内置工具？", a:["性能监视器","资源监视器","任务管理器","服务器管理器 - 本地服务器"], c:3},
+{q:"实现多台服务器集中监控的软件？", a:["iDRAC Basic","OpenManage Enterprise","Lifecycle Controller","OMSA"], c:1},
+{q:"根据组件温度动态管理风扇速度的功能？", a:["电源日志","热力配置文件模式 (Thermal Profile)","RAID 实用程序","虚拟控制台"], c:1},
+{q:"PERC 10 连接 SAS 3.0 驱动器的最大速率？", a:["12Gb/sec","6Gb/sec","3Gb/sec","22.5Gb/sec"], c:0},
+{q:"什么是逻辑单元号 (LUN)？", a:["物理磁盘标识符","从存储池切分的逻辑卷","网络接口卡编号","内存地址"], c:1},
+{q:"Silicon Root of Trust 在 PowerEdge 中的作用？", a:["加快启动","提供固件加密验证","优化冷却","自动故障转移"], c:1},
+{q:"RAID 级别中性能最高但无冗余的是？", a:["RAID 1","RAID 5","RAID 0","RAID 10"], c:2},
+{q:"最简单但不安全的协议？", a:["HTTP","SFTP","SMTP","TFTP"], c:3},
+{q:"NVMe 在 PCIe Gen4 下最大速率？", a:["12Gb/sec","32Gb/sec","10Gb/sec","64Gb/sec"], c:3},
+{q:"判断热插拔组件的物理标识？", a:["蓝色","橙色","绿色","白色"], c:1},
+{q:"LTO-4 磁带关键功能？", a:["容量增加","硬件加密","转速增加","多路径"], c:1},
+{q:"iSCSI 属于哪种架构？", a:["NAS","DAS","SAN","Local"], c:2},
+{q:"RAID 5 最少需要驱动器？", a:["2","3","4","5"], c:1},
+{q:"RAID 6 坏一块盘时的状态？", a:["Degraded","Partially Degraded","Failed","Online"], c:1},
+{q:"支持移动设备访问的管理工具？", a:["OpenManage Mobile","OMSA","iDRAC SM","Repository Manager"], c:0},
+{q:"System Lockdown Mode 作用？", a:["加速备份","防止意外修改配置","提高风扇转速","禁用远程桌面"], c:1},
+{q:"NVDIMM 特点？", a:["便宜","断电数据不丢失","DDR3","免散热"], c:1},
+{q:"液冷 GPU 优化型号？", a:["R760","XE9640","T560","R250"], c:1},
+{q:"Class B 网络有效主机数？", a:["254","65534","16777214","1024"], c:1},
+{q:"Lifecycle Controller OS 部署优势？", a:["自动安装驱动","增加容量","提高带宽","加密OS"], c:0},
+{q:"MX7000 垂直插槽组件？", a:["计算节点","存储节点","I/O模块","电源模块"], c:0},
+{q:"12G SAS 单通道带宽？", a:["1200MB/s","2400MB/s","4800MB/s","600MB/s"], c:0},
+{q:"RAID 10 最少驱动器数？", a:["2","3","4","5"], c:2},
+{q:"iDRAC 虚拟控制台常用协议？", a:["HTML5/Java","FTP","SSH","Telnet"], c:0},
+{q:"蓝色指示灯闪烁表示？", a:["故障","系统定位","电源损","内存错"], c:1},
+{q:"仅备份更改数据的技术？", a:["Full","Incremental","Differential","Mirror"], c:1},
+{q:"BOSS 卡用途？", a:["数据库","OS引导","视频加速","网络卸载"], c:1},
+{q:"RAID 50 结合了？", a:["5和0","5和1","0和10","6和0"], c:0},
+{q:"传输层对应 OSI？", a:["3","4","5","7"], c:1},
+{q:"不关机增加带宽的技术？", a:["Mirroring","Rank","Sparing","Interleaving"], c:3},
+{q:"iDRAC 默认用户？", a:["admin","root","guest","administrator"], c:1},
+{q:"支持全双工的硬盘接口？", a:["SATA","SAS","IDE","USB2.0"], c:1},
+{q:"UPS 作用？", a:["提速","停电供电","监控","防毒"], c:1},
+{q:"RAID 控制器电池作用？", a:["提速","保护写缓存数据","增加容量","加密"], c:1},
+{q:"哪种拓扑结构任意节点故障不影响整体？", a:["星型","环型","总线","网状"], c:3},
+{q:"服务器相比客户端多出的核心硬件是？", a:["GPU","BMC/iDRAC","Sound Card","USB Hub"], c:1},
+{q:"RAID 1 的数据利用率？", a:["100%","50%","75%","33%"], c:1},
+{q:"iSCSI 使用的传输层协议？", a:["UDP","TCP","ICMP","IGMP"], c:1},
+{q:"什么是 Cold Swap？", a:["带电更换","关机更换","远程更换","自动更换"], c:1},
+{q:"CAT6 网线最大传输距离？", a:["50m","100m","200m","500m"], c:1},
+{q:"哪种 RAID 能够承受同时坏两块盘？", a:["RAID 5","RAID 1","RAID 6","RAID 0"], c:2},
+{q:"DHCP 的主要作用？", a:["解析域名","分配IP","加密传输","物理寻址"], c:1},
+{q:"Dell 认证中提到最常用的机架单位高度？", a:["1U/2U","4U","5U","10U"], c:0},
+{q:"处理内部组件时静电防护的第一步？", a:["戴手套","关闭电源并接地","开启空调","清理桌面"], c:1},
+{q:"RAID 5 阵列中，如果两块硬盘同时损坏，数据会怎样？", a:["依然可用","全部丢失","进入降级模式","自动修复"], c:1},
+{q:"哪种服务器机箱类型最节省机房空间？", a:["塔式 (Tower)","机架式 (Rack)","刀片式 (Blade)","桌面式"], c:2},
+{q:"iDRAC 的远程更新功能主要通过哪个组件实现？", a:["BIOS","Lifecycle Controller","Chipset","NIC"], c:1},
+{q:"SAS 接口的物理形状与哪种接口兼容？", a:["IDE","SATA","SCSI","USB"], c:1},
+{q:"在以太网中，MAC 地址共有多少位？", a:["32位","48位","64位","128位"], c:1},
+{q:"哪种 RAID 级别被称为“镜像”？", a:["RAID 0","RAID 1","RAID 5","RAID 6"], c:1},
+{q:"Dell 服务器中，用于保存系统配置和日志的持久化存储是？", a:["NVRAM","HDD","SD Card","Internal Dual SD Module"], c:0},
+{q:"在 MX7000 中，Fabric A 和 B 通常用于什么流量？", a:["管理流量","以太网/存储流量","电源分配","风扇控制"], c:1},
+{q:"OSI 模型中，路由器工作在第几层？", a:["第1层","第2层","第3层","第4层"], c:2},
+{q:"哪种技术允许服务器在不关机的情况下更换电源？", a:["电涌保护","冗余电源热插拔","UPS","自动切换开关"], c:1},
+{q:"1U 机架服务器的高度大约是多少厘米？", a:["4.45 cm","10 cm","1.75 cm","44.5 cm"], c:0},
+{q:"下列哪项不是虚拟化的主要优势？", a:["资源整合","提高硬件利用率","增加物理设备数量","简化管理"], c:2},
+{q:"Ping 命令使用的是哪种协议？", a:["TCP","UDP","ICMP","IGMP"], c:2},
+{q:"在 Dell 服务器启动时，按哪个键进入 Lifecycle Controller？", a:["F2","F10","F11","F12"], c:1},
+{q:"RAID 10 的数据冗余方式是？", a:["分布式校验","镜像+条带","仅镜像","仅条带"], c:1},
+{q:"哪种电缆支持万兆 (10Gbps) 网络且距离可达 100 米？", a:["CAT5e","CAT6","CAT6a","CAT5"], c:2},
+{q:"iDRAC Enterprise 相比 Express 版多出的核心功能是？", a:["查看温度","远程控制台 (KVM)","修改IP","查看日志"], c:1},
+{q:"服务器主板上的电池 (CMOS Battery) 失效会导致？", a:["系统无法启动","时间日期丢失","硬盘数据损坏","CPU 降频"], c:1},
+{q:"存储区域网络 (SAN) 最常用的光纤协议是？", a:["iSCSI","Fibre Channel (FC)","NFS","SMB"], c:1},
+{q:"哪种内存插法的性能最优？", a:["只插一个通道","所有通道平衡插满","随机插","只插最大容量槽"], c:1},
+{q:"IPv6 地址由多少位组成？", a:["32","64","128","256"], c:2},
+{q:"Dell PowerEdge 中的“热备盘 (Hot Spare)”作用是？", a:["增加总容量","替代故障盘自动重建","提高读写速度","备份操作系统"], c:1},
+{q:"VLAN 的主要作用是？", a:["物理连接设备","逻辑隔离广播域","增加带宽","提供电力"], c:1},
+{q:"哪种设备用于连接两个不同的网络？", a:["交换机","集线器","路由器","网桥"], c:2},
+{q:"服务器 CPU 的核心数 (Cores) 越多，通常意味着？", a:["单核速度越快","并行处理能力越强","功耗越低","价格越便宜"], c:1},
+{q:"SNMP 协议主要用于？", a:["发送邮件","网络管理和监控","域名解析","文件传输"], c:1},
+{q:"Dell 服务器的序列号在系统中被称为？", a:["Part Number","Service Tag","Order Number","Model ID"], c:1},
+{q:"RAID 5 至少需要几块硬盘？", a:["2","3","4","1"], c:1},
+{q:"下列哪种存储协议是文件级的？", a:["FC","iSCSI","NFS","SAS"], c:2},
+{q:"机架式服务器安装在机柜中通常使用什么？", a:["挂钩","导轨 (Rails)","胶带","螺栓直固定"], c:1},
+{q:"哪种拓扑结构通过中心节点转发所有数据？", a:["星型","环型","网状","总线"], c:0},
+{q:"服务器前面板 LCD 屏显示琥珀色表示？", a:["系统正常","存在警告或错误","正在启动","系统识别中"], c:1},
+{q:"TCP 协议相比 UDP 协议的特点是？", a:["速度更快","面向连接、可靠","更简单","无校验"], c:1},
+{q:"Dell OMSA 软件的全称是？", a:["OpenManage Server Administrator","OpenManage System Assistant","OpenManage Storage Agent","Online Management System"], c:0},
+{q:"SCSI 协议演进后的串行版本是？", a:["SATA","SAS","USB","PCIe"], c:1},
+{q:"服务器内存中的“Rank”是指？", a:["内存的等级","内存颗粒的物理排布数据块","内存的速度","内存的品牌"], c:1},
+{q:"在 PERC 配置中，初始化 (Initialization) 的目的是？", a:["格式化操作系统","擦除数据并建立索引","增加虚拟磁盘容量","更新驱动"], c:1},
+{q:"哪种备份介质最适合长期离线存档？", a:["SSD","HDD","磁带 (Tape)","云存储"], c:2},
+{q:"FQDN 是指？", a:["物理地址","完全限定域名","网络协议","数据格式"], c:1},
+{q:"Dell 服务器的系统引导方式分为 BIOS 和？", a:["Legacy","UEFI","DOS","GRUB"], c:1},
+{q:"硬盘的 MTBF 是指？", a:["最大传输速度","平均无故障时间","物理尺寸","寻道时间"], c:1},
+{q:"下列哪项属于带外管理 (Out-of-band Management)？", a:["远程桌面 (RDP)","SSH 到操作系统","iDRAC","TeamViewer"], c:2},
+{q:"什么是多路径 (Multipathing)？", a:["多个人同时操作","存储与服务器间的冗余连接","安装多个操作系统","使用多个 CPU"], c:1},
+{q:"SATA 硬盘在服务器中通常用于？", a:["高性能数据库","大容量冷数据存储","系统高速缓存","核心交换"], c:1},
+{q:"哪层 OSI 负责端到端的差错控制和流量控制？", a:["物理层","数据链路层","传输层","应用层"], c:2},
+{q:"服务器阵列卡上的电容 (Capacitor) 主要是为了保护？", a:["硬盘转速","写缓存中的数据","CPU 电压","风扇速度"], c:1},
+{q:"以太网标准 IEEE 802.3 规定了？", a:["无线局域网","有线局域网","蓝牙","光纤通信"], c:1},
+{q:"虚拟控制台中的“虚拟介质”功能可以？", a:["增加物理内存","远程挂载 ISO 镜像安装系统","提高显示分辨率","连接蓝牙设备"], c:1},
+{q:"服务器集群的主要目的是？", a:["美观","高可用性和负载均衡","节省电力","减少带宽"], c:1},
+{q:"一个标准的 42U 机柜高度约为？", a:["1米","2米","3米","4米"], c:1},
+{q:"在网络存储中，NAS 代表什么？", a:["Network Area Storage","Network Attached Storage","New Access Storage","Native Attached Storage"], c:1, e:"NAS 是一种通过网络提供文件级数据存储服务的设备。"},
+{q:"Dell 服务器中，用于在启动前诊断硬件错误的工具是？", a:["ePSA (Enhanced Pre-boot System Assessment)","Task Manager","Checkdisk","Event Viewer"], c:0},
+{q:"哪种 RAID 级别需要最少 4 块硬盘，且允许两块硬盘同时损坏？", a:["RAID 5","RAID 10","RAID 6","RAID 0"], c:2},
+{q:"服务器中双列内存 (Dual Rank) 相比单列内存 (Single Rank) 的特点是？", a:["密度更高","速度更快","电压更低","物理尺寸更小"], c:0},
+{q:"iDRAC 的专用网口通常被称为什么颜色？", a:["绿色","灰色","橙色","黑色/无特殊颜色"], c:3, e:"iDRAC 专用口通常有明显的图标标识，不按热插拔颜色分类。"},
+{q:"为了提高安全性，管理员应禁用服务器上的哪种不安全协议？", a:["HTTPS","Telnet","SSH","SNMPv3"], c:1},
+{q:"在 PERC 管理中，“Foreign Configuration”是指？", a:["硬盘故障","检测到来自另一台服务器的阵列信息","硬盘未初始化","系统时间错误"], c:1},
+{q:"下列哪种技术可以防止内存中的单位错误导致系统崩溃？", a:["RAID","ECC (Error Correction Code)","Hyper-threading","Overclocking"], c:1},
+{q:"服务器机架中的 PDU 指的是？", a:["电源适配器","电源分配单元 (Power Distribution Unit)","数据传输装置","压力传感器"], c:1},
+{q:"哪种光纤跳线通常是橙色的？", a:["单模光纤 (Single-mode)","多模光纤 (Multi-mode)","网线","同轴电缆"], c:1},
+{q:"在 Dell 服务器中，iDRAC 默认密码通常印在？", a:["主板上","机箱盖内侧或拉出式 ID 标签上","说明书里","不提供默认密码"], c:1},
+{q:"哪种网络设备基于 MAC 地址转发数据帧？", a:["路由器","集线器","交换机","防火墙"], c:2},
+{q:"RAID 50 最少需要多少块硬盘？", a:["3","4","6","8"], c:2, e:"两个 RAID 5 跨区至少需要 3+3=6 块硬盘。"},
+{q:"服务器支持热插拔电源的作用是？", a:["提高输出电压","实现电源冗余和不停机维护","降低功耗","加快启动速度"], c:1},
+{q:"在 OSI 模型中，IP 协议属于哪一层？", a:["物理层","数据链路层","网络层","传输层"], c:2},
+{q:"哪种线缆可以同时传输电力和数据？", a:["SATA","PoE (Power over Ethernet)","VGA","Fiber"], c:1},
+{q:"在 BIOS 中开启虚拟化技术 (Virtualization Technology) 的目的是？", a:["增加硬盘空间","支持运行虚拟机 (VMs)","提高屏幕分辨率","连接多个鼠标"], c:1},
+{q:"Dell 服务器的“Lifecycle Controller”日志主要记录？", a:["用户聊天记录","系统配置、固件更新和硬件事件","网页浏览记录","Word 文档内容"], c:1},
+{q:"哪种 RAID 级别在硬盘损坏时不需要重建 (Rebuild)？", a:["RAID 0 (坏了就没了)","RAID 1","RAID 5","以上都需要重建"], c:0},
+{q:"服务器风扇通常采用冗余设计，其目的是？", a:["让服务器飞起来","防止单个风扇故障导致系统过热关机","降低噪音","节省电力"], c:1},
+{q:"在 TCP/IP 握手中，SYN 报文用于？", a:["结束连接","确认收到","同步序号以建立连接","传输数据"], c:2},
+{q:"Dell PowerEdge 第 16 代服务器使用的是哪种处理器系列？", a:["Intel 第 4 代至强或 AMD 第 4 代霄龙","Intel 奔腾","AMD 速龙","ARM 架构"], c:0},
+{q:"对于 24/7 运行的服务器，哪种硬盘最不推荐？", a:["Enterprise HDD","SSD","Consumer Grade HDD (普通家用盘)","SAS HDD"], c:2},
+{q:"光纤连接器中的 LC 接口特点是？", a:["体积大","小尺寸 (Small Form Factor)","螺纹连接","仅支持单模"], c:1},
+{q:"iDRAC 的 HTML5 虚拟控制台支持哪种操作？", a:["只能看不能动","远程开关机和控制键盘鼠标","只能在内网使用","无法安装操作系统"], c:1},
+{q:"什么是带内管理 (In-band Management)？", a:["通过专用网口管理","通过生产网络和操作系统管理","使用串口管理","物理接触管理"], c:1},
+{q:"RAID 10 相对于 RAID 5 的优势是？", a:["硬盘利用率更高","重建速度更快且对性能影响小","支持奇数块盘","成本更低"], c:1},
+{q:"Dell Repository Manager (DRM) 用于？", a:["备份用户数据","创建自定义的固件更新包","重装操作系统","管理员工账号"], c:1},
+{q:"服务器的“冷通道”和“热通道”设计是为了？", a:["美观","优化机房气流散热","增加走线空间","防静电"], c:1},
+{q:"在 iDRAC 中设置报警邮件，需要配置哪个协议？", a:["FTP","SMTP","HTTP","POP3"], c:1},
+{q:"哪种固态硬盘 (SSD) 直接插在服务器主板的 PCIe 插槽上？", a:["SATA SSD","SAS SSD","NVMe/AIC SSD","USB SSD"], c:2},
+{q:"下列哪个端口号通常用于 HTTPS？", a:["80","443","21","25"], c:1},
+{q:"服务器前面板上的电源按钮如果长按 5 秒，通常会？", a:["重启进入 BIOS","强制关机","重置密码","亮起识别灯"], c:1},
+{q:"RAID 控制器的“写入策略”中，Write-Back 相比 Write-Through 的特点？", a:["更安全但慢","更快但依赖电池保护数据","不支持缓存","仅支持读取"], c:1},
+{q:"Dell 服务器的“Quick Sync”功能允许通过什么查看状态？", a:["蓝牙耳机","智能手机 (NFC)","红外遥控器","对讲机"], c:1},
+{q:"在网络排障中，Tracert 命令的作用是？", a:["测试网速","显示数据包到达目标的路径","修改 IP","备份路由配置"], c:1},
+{q:"服务器主板上的 TPM 芯片主要用于？", a:["增加显存","硬件加密和安全启动","调节电压","监控风扇"], c:1},
+{q:"下列哪项不属于服务器维护的最佳实践？", a:["定期备份","定期更新固件","在机房内吃零食","监控环境温度"], c:2},
+{q:"一个 C 类子网掩码 (255.255.255.0) 对应的 CIDR 是？", a:["/8","/16","/24","/32"], c:2},
+{q:"恭喜！这是最后一题：Dell PowerEdge 认证的名称通常是？", a:["D-PE-FN-23","D-CIS-FN-23","D-PE-OE-23","以上都是"], c:0}
+
+
+
+    ];
+
+    let remaining = [];
+    let curIdx = -1;
+    function init() {
+        const saved = localStorage.getItem('pe_v2_final');
+        remaining = saved ? JSON.parse(saved) : [...FULL_DB];
+        if (remaining.length === 0 && FULL_DB.length > 0) showWin(); else render();
+    }
+    function render() {
+        if (remaining.length === 0) return showWin();
+        document.getElementById('next-btn').style.display = 'none';
+        const box = document.getElementById('opt-container');
+        box.innerHTML = '';
+        curIdx = Math.floor(Math.random() * remaining.length);
+        const item = remaining[curIdx];
+        document.getElementById('q-text').innerText = item.q;
+        document.getElementById('p-info').innerText = `剩余: ${remaining.length} / 总计: ${FULL_DB.length}`;
+        document.getElementById('fill').style.width = ((FULL_DB.length-remaining.length)/FULL_DB.length*100)+'%';
+        item.a.forEach((t, i) => {
+            const b = document.createElement('button');
+            b.className = 'opt-btn';
+            b.innerHTML = `<b>${String.fromCharCode(65+i)}</b> ${t}`;
+            b.onclick = () => {
+                const btns = document.querySelectorAll('.opt-btn');
+                btns.forEach(btn => btn.disabled = true);
+                if (i === item.c) {
+                    b.classList.add('correct');
+                    remaining.splice(curIdx, 1);
+                    localStorage.setItem('pe_v2_final', JSON.stringify(remaining));
+                    setTimeout(render, 800);
+                } else {
+                    b.classList.add('wrong');
+                    btns[item.c].classList.add('correct');
+                    document.getElementById('next-btn').style.display = 'block';
+                }
+            };
+            box.appendChild(b);
+        });
+    }
+    function showWin() { document.getElementById('quiz-area').innerHTML = '<div style="text-align:center;padding:50px;"><h2>🏆 全部 140+ 题通关！</h2><button onclick="reset()">重新开始</button></div>'; }
+    function reset() { localStorage.removeItem('pe_v2_final'); location.reload(); }
+    if(FULL_DB.length > 0) init();
+</script>
+</body>
+</html>
